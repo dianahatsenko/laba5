@@ -1,6 +1,7 @@
 
 package ua.onlinecourses.model;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.Objects;
 import ua.onlinecourses.exception.InvalidDataException;
 import ua.onlinecourses.util.CourseUtils;
@@ -9,10 +10,20 @@ import java.util.logging.Level;
 
  
 
-public record Course(String title, String description, int credits, LocalDate startDate) {
+public record Course(String title, String description, int credits, LocalDate startDate) implements Comparable<Course> {
     
     private static final Logger logger = Logger.getLogger(Student.class.getName());
-    
+
+    public static final Comparator<Course> BY_CREDITS =
+            Comparator.comparingInt(Course::credits);
+
+    public static final Comparator<Course> BY_START_DATE =
+            Comparator.comparing(Course::startDate);
+
+    public static final Comparator<Course> BY_TITLE =
+            Comparator.comparing(Course::title)
+                    .thenComparing(Course::description);
+
      public Course(String title, String description, int credits, LocalDate startDate) {
         if (CourseUtils.isValidDescription(description) && CourseUtils.isValidCredit(credits) && CourseUtils.isValidstartDate(startDate) && CourseUtils.isValidTitle(title)) {
         this.title = title;
@@ -46,5 +57,9 @@ public record Course(String title, String description, int credits, LocalDate st
         return fullName;
     }
 
-  
+
+    @Override
+    public int compareTo(Course other) {
+        return this.getFullName().compareTo(other.getFullName());
+    }
 }

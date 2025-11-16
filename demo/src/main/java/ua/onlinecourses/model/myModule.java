@@ -1,6 +1,7 @@
 
 package ua.onlinecourses.model;
 
+import java.util.Comparator;
 import java.util.Objects;
 import ua.onlinecourses.exception.InvalidDataException;
 import ua.onlinecourses.util.ModuleUtils;
@@ -9,9 +10,19 @@ import java.util.logging.Level;
  
  
 
-public record myModule(String title, String content){
+public record myModule(String title, String content) implements Comparable<myModule> {
     
     private static final Logger logger = Logger.getLogger(Student.class.getName());
+
+    public static final Comparator<myModule> BY_TITLE =
+            Comparator.comparing(myModule::title);
+
+    public static final Comparator<myModule> BY_CONTENT =
+            Comparator.comparing(myModule::content);
+
+    public static final Comparator<myModule> BY_CONTENT_LENGTH =
+            Comparator.comparingInt((myModule m) -> m.content().length())
+                    .thenComparing(myModule::title);
    
     public myModule(String title, String content) {
         if(ModuleUtils.isValidTitle(title) && ModuleUtils.isValidContent(content)) {
@@ -43,6 +54,10 @@ public record myModule(String title, String content){
         String fullName = title.substring(0, 3).toUpperCase() + "-" + content.substring(0, 3).toUpperCase();   
         return fullName;
     }
-     
-    
+
+
+    @Override
+    public int compareTo(myModule other) {
+        return this.getFullName().compareTo(other.getFullName());
+    }
 }

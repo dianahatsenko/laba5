@@ -4,10 +4,7 @@
  */
 package ua.onlinecourses.parser;
 
-/**
- *
- * @author dinag
- */
+
 import ua.onlinecourses.exception.InvalidDataException;
 import ua.onlinecourses.model.Course;
 
@@ -23,10 +20,7 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- *
- * @author dinag
- */
+
 public class CourseFileParser {
    private static final Logger logger = Logger.getLogger(CourseFileParser.class.getName()); 
    

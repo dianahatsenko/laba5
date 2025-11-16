@@ -2,6 +2,7 @@
 package ua.onlinecourses.model;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.Objects;
 import java.util.logging.Logger;
 import java.util.logging.Level;
@@ -9,11 +10,22 @@ import ua.onlinecourses.exception.InvalidDataException;
 
 import ua.onlinecourses.util.AssignmentUtils;
 
-public record Assignment( myModule module,LocalDate dueDate,int maxPoints, Mark mark){
+public record Assignment( myModule module,LocalDate dueDate,int maxPoints, Mark mark) implements Comparable<Assignment>{
     
      private static final Logger logger = Logger.getLogger(Student.class.getName());
 
-    
+    public static final Comparator<Assignment> BY_DUE_DATE =
+            Comparator.comparing(Assignment::dueDate);
+
+    public static final Comparator<Assignment> BY_MAX_POINTS =
+            Comparator.comparingInt(Assignment::maxPoints).reversed();
+
+    public static final Comparator<Assignment> BY_MARK =
+            Comparator.comparing(Assignment::mark);
+
+    public static final Comparator<Assignment> BY_MODULE_AND_DATE =
+            Comparator.comparing((Assignment a) -> a.module().getFullName())
+                    .thenComparing(Assignment::dueDate);
 
     public Assignment(myModule module, LocalDate dueDate, int maxPoints, Mark mark) {
         if (AssignmentUtils.isValidMaxPoints(maxPoints) && AssignmentUtils.isValidDueDate(dueDate)) {
@@ -51,8 +63,13 @@ public record Assignment( myModule module,LocalDate dueDate,int maxPoints, Mark 
             default -> "Exam has not happend.";
         };
     }
-    
-    
- 
-    
+
+    public String getIdentity() {
+        return module.getFullName() + "-" + dueDate.toString()+ "-" + maxPoints;
+    }
+
+    @Override
+    public int compareTo(Assignment other) {
+        return this.dueDate.compareTo(other.dueDate);
+    }
 }

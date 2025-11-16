@@ -1,160 +1,151 @@
 package ua.onlinecourses;
 
 import ua.onlinecourses.model.*;
-import ua.onlinecourses.repository.GenericRepository;
+import ua.onlinecourses.repository.*;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
-import java.util.logging.Logger;
-import java.util.logging.Level;
 
 public class Main {
-    private static final Logger logger = Logger.getLogger(Main.class.getName());
-
     public static void main(String[] args) {
-        demonstrateStudentRepository();
-        demonstrateCourseRepository();
-        demonstrateInstructorRepository();
-        demonstrateModuleRepository();
-    }
 
-    private static void demonstrateStudentRepository() {
+        StudentRepository studentRepo = new StudentRepository();
 
-        GenericRepository<Student> studentRepo = new GenericRepository<>(
-                Student::email,
-                "Student"
-        );
+        Student stud1 = new Student("Олександр", "Кушнір", "alex.kyshnir@chnu.edu.ua", LocalDate.of(2023, 9, 1));
+        Student stud2 = new Student("Марія", "Мороз", "maria.moroz@chnu.edu.ua", LocalDate.of(2023, 9, 5));
+        Student stud3 = new Student("Іван", "Данилюк", "ivan.danulyk@chnu.edu.ua", LocalDate.of(2023, 9, 3));
+        Student stud4 = new Student("Анна", "Іванова", "anna.ivanova@chnu.edu.ua", LocalDate.of(2023, 9, 2));
+        Student stud5 = new Student("Дмитро", "Яремія", "dmytro.yeremia@chnu.edu.ua", LocalDate.of(2023, 9, 10));
 
+        studentRepo.add(stud1);
+        studentRepo.add(stud2);
+        studentRepo.add(stud3);
+        studentRepo.add(stud4);
+        studentRepo.add(stud5);
 
-        Student student1 = new Student("Yuriy", "Vasuluk", "yuriy.vasuluk@chnu.edu.ua", LocalDate.of(2023, 9, 1));
-        Student student2 = new Student("Alice", "Rotar", "alice.rotar@chnu.edu.ua", LocalDate.of(2023, 9, 1));
-        Student student3 = new Student("Mariya", "Shevchuk", "mariya.shevchuk@chnu.edu.ua", LocalDate.of(2024, 1, 15));
-
-        logger.log(Level.INFO, "Adding students...");
-        studentRepo.add(student1);
-        studentRepo.add(student2);
-        studentRepo.add(student3);
-
-        logger.log(Level.INFO, "Total students: {0}", studentRepo.size());
-
-        logger.log(Level.INFO, "\nSearching for student...");
-        Optional<Student> foundStudent = studentRepo.findByIdentity("alice.rotar@chnu.edu.ua");
-        if (foundStudent.isPresent()) {
-            Student s = foundStudent.get();
-            logger.log(Level.INFO, "Found: {0} {1}", new Object[]{s.firstName(), s.lastName()});
+        System.out.println("Студенти:");
+        for (Student s : studentRepo.getAll()) {
+            System.out.println(s.firstName() + " " + s.lastName() + " - " + s.email());
         }
 
-
-        logger.log(Level.INFO, "\nTrying to add duplicate...");
-        Student duplicateStudent = new Student("Alice", "Rotar", "alice.rotar@chnu.edu.ua", LocalDate.of(2024, 2, 1));
-        boolean added = studentRepo.add(duplicateStudent);
-        logger.log(Level.INFO, "Duplicate add result: {0}", added);
-
-
-        logger.log(Level.INFO, "\nAll students:");
-        List<Student> allStudents = studentRepo.getAll();
-        allStudents.forEach(s ->
-                logger.log(Level.INFO, "- {0}", s.getFullName())
-        );
-
-        logger.log(Level.INFO, "\nRemoving student...");
-        studentRepo.removeByIdentity("mariya.shevchuk@chnu.edu.ua");
-        logger.log(Level.INFO, "Total students after removal: {0}", studentRepo.size());
-    }
-
-    private static void demonstrateCourseRepository() {
-
-
-        GenericRepository<Course> courseRepo = new GenericRepository<>(
-                Course::getFullName,
-                "Course"
-        );
-
-        Course course1 = new Course("Java Programming", "Learning Java", 5, LocalDate.of(2025, 3, 1));
-        Course course2 = new Course("Data Structures", "Advanced algorithms", 4, LocalDate.of(2025, 4, 15));
-        Course course3 = new Course("Databases", "SQL and NoSQL", 3, LocalDate.of(2025, 5, 10));
-
-        courseRepo.add(course1);
-        courseRepo.add(course2);
-        courseRepo.add(course3);
-
-        logger.log(Level.INFO, "Total courses: {0}", courseRepo.size());
-
-        Optional<Course> foundCourse = courseRepo.findByIdentity(course1.getFullName());
-        if (foundCourse.isPresent()) {
-            Course c = foundCourse.get();
-            logger.log(Level.INFO, "Found course: {0} ({1} credits)",
-                    new Object[]{c.title(), c.credits()});
+        System.out.println("\nСортування за прізвищем:");
+        List<Student> sorted = studentRepo.sortByName();
+        for (Student s : sorted) {
+            System.out.println(s.lastName() + " " + s.firstName());
         }
 
-        Course duplicateCourse = new Course("Java Programming", "Learning Java", 5, LocalDate.of(2025, 3, 1));
-        boolean added = courseRepo.add(duplicateCourse);
-        logger.log(Level.INFO, "Duplicate course add result: {0}", added);
+        System.out.println("\nСортування за датою:");
+        List<Student> byDate = studentRepo.sortByEnrollmentDate();
+        for (Student s : byDate) {
+            System.out.println(s.firstName() + " " + s.lastName() + " - " + s.enrollmentDate());
+        }
 
-        boolean contains = courseRepo.containsIdentity(course2.getFullName());
-        logger.log(Level.INFO, "Contains Data Structures course: {0}", contains);
-    }
+        System.out.println("\n\n");
 
-    private static void demonstrateInstructorRepository() {
+        CourseRepository courseRepo = new CourseRepository();
 
+        Course c1 = new Course("Програмування Java", "Основи Java", 5, LocalDate.of(2025, 1, 15));
+        Course c2 = new Course("Структури даних", "Алгоритми", 5, LocalDate.of(2025, 2, 1));
+        Course c3 = new Course("Веб-розробка", "HTML та CSS", 4, LocalDate.of(2025, 1, 20));
+        Course c4 = new Course("Бази даних", "SQL основи", 5, LocalDate.of(2025, 3, 1));
 
-        GenericRepository<Instructor> instructorRepo = new GenericRepository<>(
-                Instructor::getFullName,
-                "Instructor"
-        );
+        courseRepo.add(c1);
+        courseRepo.add(c2);
+        courseRepo.add(c3);
+        courseRepo.add(c4);
 
-        Instructor instructor1 = new Instructor("Haluna", "Melnuk", 15);
-        Instructor instructor2 = new Instructor("Vasyl", "Kosovan", 20);
-        Instructor instructor3 = new Instructor("Mukola", "Filipchuk", 10);
+        System.out.println("Курси:");
+        for (Course c : courseRepo.getAll()) {
+            System.out.println(c.title() + " - " + c.credits() + " кредитів");
+        }
 
-        instructorRepo.add(instructor1);
-        instructorRepo.add(instructor2);
-        instructorRepo.add(instructor3);
+        System.out.println("\nЗа кредитами:");
+        List<Course> byCredits = courseRepo.sortByCredits();
+        for (Course c : byCredits) {
+            System.out.println(c.title() + " - " + c.credits());
+        }
 
-        logger.log(Level.INFO, "Total instructors: {0}", instructorRepo.size());
+        System.out.println("\nЗа датою початку:");
+        List<Course> byStartDate = courseRepo.sortByStartDate();
+        for (Course c : byStartDate) {
+            System.out.println(c.title() + " - " + c.startDate());
+        }
 
-        List<Instructor> allInstructors = instructorRepo.getAll();
-        logger.log(Level.INFO, "All instructors:");
-        allInstructors.forEach(i ->
-                logger.log(Level.INFO, "- {0} (Expertise: {1} years)",
-                        new Object[]{i.getFullName(), i.expertise()})
-        );
+        System.out.println("\n\n");
 
-        instructorRepo.remove(instructor3);
-        logger.log(Level.INFO, "Total instructors after removal: {0}", instructorRepo.size());
+        InstructorRepository instrRepo = new InstructorRepository();
 
-        instructorRepo.clear();
-        logger.log(Level.INFO, "Repository cleared. Empty: {0}", instructorRepo.isEmpty());
-    }
+        Instructor i1 = new Instructor("Олександр", "Марченко", 23);
+        Instructor i2 = new Instructor("Марія", "Заєць", 30);
+        Instructor i3 = new Instructor("Іван", "Коваль", 15);
 
-    private static void demonstrateModuleRepository() {
+        instrRepo.add(i1);
+        instrRepo.add(i2);
+        instrRepo.add(i3);
 
-        GenericRepository<myModule> moduleRepo = new GenericRepository<>(
-                myModule::getFullName,
-                "Module"
-        );
+        System.out.println("Інструктори:");
+        for (Instructor i : instrRepo.getAll()) {
+            System.out.println(i.firstName() + " " + i.lastName() + " - рівень " + i.expertise());
+        }
 
-        myModule module1 = new myModule("Introduction", "Basic concepts of programming");
-        myModule module2 = new myModule("Advanced Topics", "Deep dive into algorithms");
-        myModule module3 = new myModule("Final Project", "Capstone project work");
+        System.out.println("\nЗа експертизою:");
+        List<Instructor> byExp = instrRepo.sortByExpertise();
+        for (Instructor i : byExp) {
+            System.out.println(i.lastName() + " - " + i.expertise());
+        }
 
-        moduleRepo.add(module1);
-        moduleRepo.add(module2);
-        moduleRepo.add(module3);
+        System.out.println("\n\n");
 
-        logger.log(Level.INFO, "Total modules: {0}", moduleRepo.size());
+        // модулі
+        ModuleRepository modRepo = new ModuleRepository();
 
-        Optional<myModule> notFound = moduleRepo.findByIdentity("Test");
-        logger.log(Level.INFO, "Search for non-existent module: {0}",
-                notFound.isPresent() ? "found" : "not found");
+        myModule m1 = new myModule("Вступ до Java", "Основні концепції ООП");
+        myModule m2 = new myModule("Колекції", "List, Set, Map");
+        myModule m3 = new myModule("Потоки вводу-виводу", "IO Streams");
 
-        boolean nullAdded = moduleRepo.add(null);
-        logger.log(Level.INFO, "Null add result: {0}", nullAdded);
+        modRepo.add(m1);
+        modRepo.add(m2);
+        modRepo.add(m3);
 
-        boolean nullRemoved = moduleRepo.removeByIdentity(null);
-        logger.log(Level.INFO, "Null identity removal result: {0}", nullRemoved);
+        System.out.println("Модулі:");
+        for (myModule m : modRepo.getAll()) {
+            System.out.println(m.title());
+        }
 
-        logger.log(Level.INFO, "Final module count: {0}", moduleRepo.size());
+        System.out.println("\nЗа назвою:");
+        List<myModule> byTitle = modRepo.sortByTitle();
+        for (myModule m : byTitle) {
+            System.out.println(m.title());
+        }
+
+        System.out.println("\n\n");
+
+        // завдання
+        AssignmentRepository assignRepo = new AssignmentRepository();
+
+        Assignment a1 = new Assignment(m1, LocalDate.of(2025, 5, 10), 100, Mark.EXCELLENT);
+        Assignment a2 = new Assignment(m2, LocalDate.of(2025, 5, 15), 80, Mark.GOOD);
+        Assignment a3 = new Assignment(m3, LocalDate.of(2025, 5, 5), 90, Mark.PASSED);
+
+        assignRepo.add(a1);
+        assignRepo.add(a2);
+        assignRepo.add(a3);
+
+        System.out.println("Завдання:");
+        for (Assignment a : assignRepo.getAll()) {
+            System.out.println(a.module().title() + " - дедлайн: " + a.dueDate() + ", бали: " + a.maxPoints());
+        }
+
+        System.out.println("\nЗа дедлайном:");
+        List<Assignment> byDue = assignRepo.sortByDueDate();
+        for (Assignment a : byDue) {
+            System.out.println(a.dueDate() + " - " + a.module().title());
+        }
+
+        System.out.println("\nЗа балами:");
+        List<Assignment> byPoints = assignRepo.sortByMaxPoints();
+        for (Assignment a : byPoints) {
+            System.out.println(a.maxPoints() + " балів - " + a.module().title());
+        }
     }
 }

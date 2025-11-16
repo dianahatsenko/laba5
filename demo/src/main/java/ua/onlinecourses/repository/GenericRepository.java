@@ -1,6 +1,7 @@
 package ua.onlinecourses.repository;
 
 
+import java.util.Comparator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -125,6 +126,28 @@ public class GenericRepository<T> {
         int sizeBefore = items.size();
         items.clear();
         logger.log(Level.INFO,"Cleared repository. Removed {0} {1} items", new Object[]{sizeBefore, entityType});
+    }
+
+    public List<T> sortByIdentity(String order) {
+        if (order == null || (!order.equalsIgnoreCase("asc") && !order.equalsIgnoreCase("desc"))) {
+            logger.log(Level.WARNING, "Invalid sort order: {0}. Using 'asc' by default", order);
+            order = "asc";
+        }
+
+        List<T> sortedItems = new ArrayList<>(items);
+
+        Comparator<T> comparator = Comparator.comparing(identityExtractor::extractIdentity);
+
+        if (order.equalsIgnoreCase("desc")) {
+            comparator = comparator.reversed();
+        }
+
+        sortedItems.sort(comparator);
+
+        logger.log(Level.INFO, "Sorted {0} items by identity in {1} order",
+                new Object[]{entityType, order});
+
+        return sortedItems;
     }
 
 

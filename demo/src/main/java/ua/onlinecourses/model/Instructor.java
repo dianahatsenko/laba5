@@ -1,6 +1,7 @@
 
 package ua.onlinecourses.model;
 
+import java.util.Comparator;
 import java.util.Objects;
 import ua.onlinecourses.exception.InvalidDataException;
 import ua.onlinecourses.util.InstructorUtils;
@@ -9,9 +10,20 @@ import java.util.logging.Level;
 
  
 
-public record Instructor(String firstName, String lastName, int expertise) {
+public record Instructor(String firstName, String lastName, int expertise) implements Comparable<Instructor> {
     
     private static final Logger logger = Logger.getLogger(Student.class.getName());
+
+    public static final Comparator<Instructor> BY_EXPERTISE =
+            Comparator.comparingInt(Instructor::expertise).reversed();
+
+    public static final Comparator<Instructor> BY_LAST_NAME =
+            Comparator.comparing(Instructor::lastName)
+                    .thenComparing(Instructor::firstName);
+
+    public static final Comparator<Instructor> BY_FIRST_NAME =
+            Comparator.comparing(Instructor::firstName)
+                    .thenComparing(Instructor::lastName);
 
     public Instructor(String firstName, String lastName, int expertise) {
         if (InstructorUtils.isValidName(firstName) && InstructorUtils.isValidName(lastName) && InstructorUtils.isValidExpertise(expertise)) {
@@ -45,5 +57,9 @@ public record Instructor(String firstName, String lastName, int expertise) {
         return fullName;
     }
 
-  
+
+    @Override
+    public int compareTo(Instructor other) {
+        return this.getFullName().compareTo(other.getFullName());
+    }
 }

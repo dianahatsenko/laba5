@@ -18,10 +18,7 @@ import java.util.logging.Logger;
 import ua.onlinecourses.exception.InvalidDataException;
 import ua.onlinecourses.model.Student;
 
-/**
- *
- * @author dinag
- */
+
 public class StudentFileParser {
     private static final Logger logger = Logger.getLogger(StudentFileParser.class.getName()); 
    
